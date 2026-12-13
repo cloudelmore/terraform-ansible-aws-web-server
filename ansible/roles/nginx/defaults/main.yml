@@ -1,0 +1,4 @@
+---
+site_root: /var/www/hello-world
+site_message: "Hello, World!"
+site_backup_key: site-backups/index.html

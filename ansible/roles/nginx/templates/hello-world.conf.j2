@@ -1,0 +1,19 @@
+# Managed by Ansible. Manual changes will be overwritten.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    root {{ site_root }};
+    index index.html;
+
+    # Hide the Nginx version and add basic security headers
+    server_tokens off;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

@@ -1,0 +1,75 @@
+---
+- name: Install Nginx and the Python AWS SDK
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - python3-boto3
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create the site directory
+  ansible.builtin.file:
+    path: "{{ site_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the Hello, World page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ site_root }}/index.html"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Deploy the Nginx site configuration
+  ansible.builtin.template:
+    src: hello-world.conf.j2
+    dest: /etc/nginx/sites-available/hello-world.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload Nginx
+
+- name: Disable the default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+
+- name: Enable the Hello, World site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/hello-world.conf
+    dest: /etc/nginx/sites-enabled/hello-world.conf
+    state: link
+  notify: Reload Nginx
+
+- name: Validate the Nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Ensure Nginx is running and starts on boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Apply any pending Nginx reload now
+  ansible.builtin.meta: flush_handlers
+
+- name: Check the page is served locally
+  ansible.builtin.uri:
+    url: http://localhost/
+    return_content: true
+  register: site_check
+  failed_when: site_message not in site_check.content
+
+- name: Back up the page to S3 using the instance role
+  amazon.aws.s3_object:
+    bucket: "{{ s3_bucket }}"
+    object: "{{ site_backup_key }}"
+    src: "{{ site_root }}/index.html"
+    mode: put
+    region: "{{ aws_region }}"
