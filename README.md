@@ -236,6 +236,8 @@ The Nginx server block hides the version number (`server_tokens off`) and adds `
 - **Host key checking stays on.** `StrictHostKeyChecking=accept-new` trusts a new server once and rejects a changed fingerprint.
 - **No secrets in Git.** `terraform.tfvars`, state files, the generated inventory, and key files are all git-ignored.
 
+![IAM role policy: one bucket only](docs/images/iam-role-policy.png)
+
 ![S3: block all public access and the HTTPS-only bucket policy](docs/images/s3-block-public-access.png)
 
 ![S3 default encryption](docs/images/s3-encryption.png)
