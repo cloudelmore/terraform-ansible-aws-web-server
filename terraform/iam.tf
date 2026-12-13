@@ -25,7 +25,7 @@ data "aws_iam_policy_document" "site_bucket_access" {
 
   statement {
     sid       = "ReadWriteSiteObjects"
-    actions   = ["s3:GetObject", "s3:PutObject"]
+    actions   = ["s3:GetObject", "s3:GetObjectTagging", "s3:PutObject"]
     resources = ["${aws_s3_bucket.site.arn}/*"]
   }
 }
