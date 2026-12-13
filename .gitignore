@@ -1,0 +1,24 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+
+# Ansible
+*.retry
+ansible/inventory.ini
+
+# Keys and credentials: never commit
+*.pem
+*.key
+id_*
+.aws/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
