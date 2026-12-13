@@ -10,7 +10,7 @@
 
 - name: Create the site directory
   ansible.builtin.file:
-    path: "{{ site_root }}"
+    path: "{{ nginx_site_root }}"
     state: directory
     owner: root
     group: root
@@ -19,7 +19,7 @@
 - name: Deploy the Hello, World page
   ansible.builtin.template:
     src: index.html.j2
-    dest: "{{ site_root }}/index.html"
+    dest: "{{ nginx_site_root }}/index.html"
     owner: root
     group: root
     mode: "0644"
@@ -63,13 +63,13 @@
   ansible.builtin.uri:
     url: http://localhost/
     return_content: true
-  register: site_check
-  failed_when: site_message not in site_check.content
+  register: nginx_site_check
+  failed_when: nginx_site_message not in nginx_site_check.content
 
 - name: Back up the page to S3 using the instance role
   amazon.aws.s3_object:
     bucket: "{{ s3_bucket }}"
-    object: "{{ site_backup_key }}"
-    src: "{{ site_root }}/index.html"
+    object: "{{ nginx_site_backup_key }}"
+    src: "{{ nginx_site_root }}/index.html"
     mode: put
     region: "{{ aws_region }}"

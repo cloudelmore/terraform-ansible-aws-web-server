@@ -4,7 +4,7 @@ server {
     listen [::]:80 default_server;
     server_name _;
 
-    root {{ site_root }};
+    root {{ nginx_site_root }};
     index index.html;
 
     # Hide the Nginx version and add basic security headers
